@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Árvore de Carreiras Tech — inteli</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --roxo:#2e2640;--coral:#ff4545;--bg:#e6eaeb;--card:#ffffff;--corpo:#3a3a4a;
+  --sec:#757575;--border:#caced6;--verde:#89cea5;--vd:#066d73;--lilas:#90a5e5;
+  --shadow:0 1px 3px rgba(0,0,0,.08);--shE:0 6px 24px rgba(0,0,0,.14);--r:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Manrope',Arial,sans-serif;background:var(--bg);color:var(--corpo);line-height:1.6;overflow-x:hidden}
+
+/* ── HERO ── */
+.hero{background:var(--roxo);color:#fff;padding:2.5rem 2rem 3.5rem;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;bottom:-30px;left:0;right:0;height:60px;background:var(--bg);border-radius:50% 50% 0 0}
+.hero-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.hero-label{font-family:'Space Mono',monospace;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--coral);margin-bottom:.5rem}
+.hero h1{font-size:clamp(1.8rem,4.5vw,2.8rem);font-weight:800;line-height:1.15;margin-bottom:.75rem}
+.hero h1 span{color:var(--coral)}
+.hero p{font-size:.95rem;color:#d0d0d8;max-width:620px}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1200px;margin:0 auto;padding:2rem 1.5rem}
+.section-title{font-size:1.5rem;font-weight:800;color:var(--roxo);margin-bottom:.25rem}
+.section-sub{font-size:.88rem;color:var(--sec);margin-bottom:1.5rem;max-width:640px}
+.accent-bar{width:50px;height:3px;background:var(--coral);border-radius:2px;margin-bottom:1.5rem}
+.card{background:var(--card);border-radius:var(--r);padding:1.5rem;box-shadow:var(--shadow)}
+.label{font-family:'Space Mono',monospace;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--coral)}
+
+/* ── TABS ── */
+.tab-row{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:2rem;overflow-x:auto;scrollbar-width:none}
+.tab-row::-webkit-scrollbar{display:none}
+.tab-btn{flex-shrink:0;padding:.7rem 1.1rem;font-size:.78rem;font-weight:600;color:var(--sec);cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;font-family:inherit;white-space:nowrap;transition:all .2s}
+.tab-btn:hover{color:var(--roxo)}
+.tab-btn.active{color:var(--roxo);border-bottom-color:var(--coral)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── SANKEY TREE ── */
+.tree-stage{margin-bottom:2.5rem}
+.stage-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.stage-num{width:32px;height:32px;border-radius:50%;background:var(--roxo);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0}
+.stage-title{font-size:1rem;font-weight:700;color:var(--roxo)}
+.stage-desc{font-size:.78rem;color:var(--sec);margin-left:44px;margin-top:-.5rem;margin-bottom:.75rem}
+
+/* flow nodes */
+.flow-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:.5rem}
+.flow-node{position:relative;background:var(--card);border-radius:10px;padding:1rem 1.25rem;box-shadow:var(--shadow);cursor:pointer;transition:all .25s;border:2px solid transparent;min-width:140px;flex:1}
+.flow-node:hover{transform:translateY(-2px);box-shadow:var(--shE)}
+.flow-node.selected{border-color:var(--coral);box-shadow:var(--shE)}
+.flow-pct{font-size:1.8rem;font-weight:800;line-height:1;margin-bottom:.2rem}
+.flow-pct.coral{color:var(--coral)}.flow-pct.roxo{color:var(--roxo)}.flow-pct.verde{color:var(--vd)}.flow-pct.lilas{color:var(--lilas)}
+.flow-name{font-size:.82rem;font-weight:600;color:var(--roxo)}
+.flow-sub{font-size:.7rem;color:var(--sec);margin-top:.15rem}
+.flow-badge{position:absolute;top:.5rem;right:.5rem;padding:1px 6px;border-radius:4px;font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.badge-jr{background:#e6f5ed;color:#1a6b3a}.badge-pl{background:#e6f0ff;color:#2a4db5}.badge-sr{background:#f0e6ff;color:#5a2d82}.badge-lid{background:#ffeaea;color:#b52a2a}
+
+/* connector lines */
+.connectors{display:flex;justify-content:center;padding:.5rem 0}
+.conn-line{width:2px;height:24px;background:var(--border)}
+.conn-arrow{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid var(--border);margin:0 auto}
+.conn-wrap{text-align:center;margin-bottom:.5rem}
+
+/* detail panel */
+.detail-panel{background:var(--card);border-radius:var(--r);padding:1.5rem;box-shadow:var(--shE);margin-top:1rem;border-left:4px solid var(--coral);display:none}
+.detail-panel.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.detail-panel h4{font-size:.95rem;font-weight:700;color:var(--roxo);margin-bottom:.75rem}
+.skill-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.75rem}
+.skill-tag{padding:.25rem .6rem;border-radius:16px;font-size:.68rem;font-weight:600;background:#f0f1f3;color:var(--corpo)}
+.skill-tag.hard{background:#e6f0ff;color:#2a4db5}
+.skill-tag.soft{background:#f0e6ff;color:#5a2d82}
+.skill-tag.lang{background:#e6f5ed;color:#1a6b3a}
+.skill-tag.tool{background:#fff5e6;color:#b57a2a}
+.skill-tag.hot{background:#ffeaea;color:var(--coral);border:1px solid var(--coral)}
+.tag-legend{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem}
+.tag-legend span{font-size:.65rem;display:flex;align-items:center;gap:.3rem}
+.tag-legend .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* transition arrow */
+.transition-box{background:var(--roxo);color:#fff;border-radius:var(--r);padding:1.25rem 1.5rem;margin:1.25rem 0}
+.transition-box h5{font-size:.82rem;font-weight:700;color:var(--coral);margin-bottom:.4rem}
+.transition-box p{font-size:.8rem;line-height:1.55;color:#d0d0d8}
+
+/* area grid for exploration */
+.area-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:1.5rem}
+.area-card{background:var(--card);border-radius:var(--r);padding:1.25rem;box-shadow:var(--shadow);cursor:pointer;transition:all .25s;border-top:3px solid var(--vd)}
+.area-card:hover{transform:translateY(-2px);box-shadow:var(--shE)}
+.area-card.selected{border-top-color:var(--coral);box-shadow:var(--shE)}
+.area-card h4{font-size:.9rem;font-weight:700;color:var(--roxo);margin-bottom:.5rem}
+.area-mini-bars{margin-top:.5rem}
+.mini-bar-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem}
+.mini-bar-label{font-size:.65rem;width:50px;text-align:right;color:var(--sec);flex-shrink:0}
+.mini-bar-track{flex:1;height:14px;background:#f0f1f3;border-radius:3px;overflow:hidden}
+.mini-bar-fill{height:100%;border-radius:3px;transition:width .8s ease}
+
+/* crossroads */
+.crossroad-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+@media(max-width:768px){.crossroad-grid,.area-grid{grid-template-columns:1fr}.flow-row{flex-direction:column}.flow-node{min-width:auto}}
+.crossroad-card{background:var(--card);border-radius:var(--r);padding:1.25rem;box-shadow:var(--shadow);border-left:4px solid var(--vd)}
+.crossroad-card h5{font-size:.85rem;font-weight:700;color:var(--roxo);margin-bottom:.35rem}
+.crossroad-card .from-to{font-size:.72rem;color:var(--coral);font-weight:700;margin-bottom:.5rem}
+.crossroad-card p{font-size:.78rem;line-height:1.5;color:var(--corpo)}
+
+/* stat inline */
+.stat-inline{display:inline-flex;align-items:baseline;gap:.25rem}
+.stat-inline .num{font-size:1.4rem;font-weight:800;color:var(--coral);line-height:1}
+.stat-inline .unit{font-size:.72rem;color:var(--sec)}
+
+/* ── SANKEY ── */
+.sankey-container{position:relative;overflow-x:auto;overflow-y:hidden;margin:0 -1.5rem;padding:0 1.5rem}
+.sankey-container svg{display:block;margin:0 auto}
+.sankey-container .link{fill:none;stroke-opacity:.25;transition:stroke-opacity .25s}
+.sankey-container .link:hover{stroke-opacity:.55}
+.sankey-tooltip{position:absolute;pointer-events:none;padding:.5rem .75rem;background:var(--roxo);color:#fff;border-radius:8px;font-size:.72rem;line-height:1.45;box-shadow:var(--shE);opacity:0;transition:opacity .15s;z-index:100;max-width:240px}
+.sankey-tooltip.visible{opacity:1}
+.sankey-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.sankey-legend span{font-size:.68rem;display:flex;align-items:center;gap:.3rem;color:var(--corpo)}
+.sankey-legend .swatch{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.sankey-controls{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.sankey-controls label{font-size:.72rem;font-weight:600;color:var(--sec)}
+.sankey-controls select{font-family:inherit;padding:.35rem .6rem;border-radius:6px;border:1.5px solid var(--border);font-size:.78rem;background:var(--card);color:var(--corpo)}
+
+/* footer */
+.footer{background:var(--roxo);color:#9898a8;text-align:center;padding:1.5rem;font-size:.72rem}
+.footer strong{color:#fff}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="hero-inner">
+  <div class="hero-label">Estudo de Carreiras &middot; Ferramenta Interativa</div>
+  <h1>&Aacute;rvore de <span>Carreiras</span> Tech</h1>
+  <p>Da porta de entrada ao C-suite: explore os caminhos, percentuais e compet&ecirc;ncias necess&aacute;rias em cada transi&ccedil;&atilde;o no mercado brasileiro de tecnologia.</p>
+</div>
+</header>
+
+<div class="wrap">
+
+<div class="tab-row">
+  <button class="tab-btn active" data-tab="arvore">&#127795; &Aacute;rvore Completa</button>
+  <button class="tab-btn" data-tab="explorar">&#128269; Explorar por &Aacute;rea</button>
+  <button class="tab-btn" data-tab="transicoes">&#128260; Transi&ccedil;&otilde;es entre &Aacute;reas</button>
+  <button class="tab-btn" data-tab="sankey">&#128200; Fluxo Sankey</button>
+</div>
+
+<!-- ═══════════ TAB 1: ÁRVORE COMPLETA ═══════════ -->
+<div class="tab-panel active" id="arvore">
+
+<div class="section-title">&Aacute;rvore de Carreiras: Da Entrada ao C-Level</div>
+<div class="section-sub">Cada n&oacute; mostra o percentual de vagas/profissionais naquele est&aacute;gio. Clique nos n&oacute;s para ver as compet&ecirc;ncias necess&aacute;rias na transi&ccedil;&atilde;o.</div>
+<div class="accent-bar"></div>
+
+<div class="tag-legend">
+  <span><span class="dot" style="background:#e6f0ff"></span> Hard Skill</span>
+  <span><span class="dot" style="background:#f0e6ff"></span> Soft Skill</span>
+  <span><span class="dot" style="background:#e6f5ed"></span> Linguagem</span>
+  <span><span class="dot" style="background:#fff5e6"></span> Ferramenta</span>
+  <span><span class="dot" style="background:#ffeaea"></span> Acelerador</span>
+</div>
+
+<!-- STAGE 0: Entry -->
+<div class="tree-stage">
+  <div class="stage-header"><div class="stage-num">0</div><div class="stage-title">Portas de Entrada</div></div>
+  <div class="stage-desc">Como os profissionais entram no mercado tech brasileiro. Dados da pesquisa com 110 respondentes.</div>
+  <div class="flow-row" id="entryNodes">
+    <div class="flow-node" data-detail="entry-estagio"><div class="flow-pct coral">39%</div><div class="flow-name">Est&aacute;gio em Tech</div><div class="flow-sub">Porta principal &mdash; perfis jovens e universit&aacute;rios</div></div>
+    <div class="flow-node" data-detail="entry-transicao"><div class="flow-pct roxo">21%</div><div class="flow-name">Transi&ccedil;&atilde;o de Carreira</div><div class="flow-sub">Profissionais requalificados de outras &aacute;reas</div></div>
+    <div class="flow-node" data-detail="entry-bootcamp"><div class="flow-pct verde">15%</div><div class="flow-name">Bootcamp</div><div class="flow-sub">Forma&ccedil;&atilde;o t&eacute;cnica intensiva</div></div>
+    <div class="flow-node" data-detail="entry-outros"><div class="flow-pct lilas">25%</div><div class="flow-name">Outros Caminhos</div><div class="flow-sub">Trainee 9% &middot; CLT 8% &middot; Indica&ccedil;&atilde;o 5% &middot; Outros 3%</div></div>
+  </div>
+  <div class="detail-panel" id="entry-estagio"><h4>Est&aacute;gio &rarr; J&uacute;nior: O que desenvolver</h4><p style="font-size:.82rem;color:var(--corpo);margin-bottom:.5rem">O est&aacute;gio segue como porta dominante, refor&ccedil;ando o peso da forma&ccedil;&atilde;o estruturada. O salto para J&uacute;nior efetivo exige:</p><div class="skill-tags"><span class="skill-tag hard">Metodologias &Aacute;geis</span><span class="skill-tag hard">Git b&aacute;sico</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o</span><span class="skill-tag soft">Organiza&ccedil;&atilde;o</span><span class="skill-tag lang">Python ou JavaScript</span><span class="skill-tag tool">Office 365</span></div></div>
+  <div class="detail-panel" id="entry-transicao"><h4>Transi&ccedil;&atilde;o de Carreira &rarr; J&uacute;nior/Pleno</h4><p style="font-size:.82rem;color:var(--corpo);margin-bottom:.5rem">21% entraram por transi&ccedil;&atilde;o. Profissionais de outras &aacute;reas trazem vis&atilde;o de neg&oacute;cio como vantagem.</p><div class="skill-tags"><span class="skill-tag hard">Cloud Fundamentals</span><span class="skill-tag hard">API</span><span class="skill-tag soft">Vis&atilde;o de Neg&oacute;cio</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o</span><span class="skill-tag lang">SQL</span><span class="skill-tag tool">Power BI ou Excel</span><span class="skill-tag hot">IA &mdash; 2x sal&aacute;rio</span></div></div>
+  <div class="detail-panel" id="entry-bootcamp"><h4>Bootcamp &rarr; J&uacute;nior</h4><p style="font-size:.82rem;color:var(--corpo);margin-bottom:.5rem">15% entraram via bootcamps. Forma&ccedil;&atilde;o intensiva reconhecida como rota leg&iacute;tima.</p><div class="skill-tags"><span class="skill-tag hard">CI/CD</span><span class="skill-tag hard">Docker</span><span class="skill-tag soft">Proatividade</span><span class="skill-tag soft">Autonomia</span><span class="skill-tag lang">JavaScript</span><span class="skill-tag lang">React</span><span class="skill-tag tool">Git</span></div></div>
+  <div class="detail-panel" id="entry-outros"><h4>Outras Rotas &rarr; J&uacute;nior</h4><p style="font-size:.82rem;color:var(--corpo);margin-bottom:.5rem">25% via trainee (9%), CLT direto (8%), indica&ccedil;&atilde;o (5%) e outros (3%). Networking e comunidades s&atilde;o fator de 31% dos respondentes.</p><div class="skill-tags"><span class="skill-tag soft">Networking</span><span class="skill-tag soft">Trabalho em equipe</span><span class="skill-tag hard">Metodologias &Aacute;geis</span><span class="skill-tag tool">Gest&atilde;o de tarefas (Jira)</span></div></div>
+</div>
+
+<div class="conn-wrap"><div class="conn-line" style="margin:0 auto"></div><div class="conn-arrow"></div></div>
+
+<!-- STAGE 1: Areas (Jr) -->
+<div class="tree-stage">
+  <div class="stage-header"><div class="stage-num">1</div><div class="stage-title">Primeiro Destino: 7 Macro&aacute;reas &mdash; N&iacute;vel J&uacute;nior</div></div>
+  <div class="stage-desc">Distribui&ccedil;&atilde;o das 19.655 vagas tech por &aacute;rea. Percentuais de vagas J&uacute;nior entre par&ecirc;nteses &mdash; clique para ver o stack exigido.</div>
+  <div class="flow-row" id="areaJrNodes">
+    <div class="flow-node" data-detail="jr-infra"><div class="flow-pct verde">43%</div><div class="flow-name">Infraestrutura</div><div class="flow-sub">Maior % j&uacute;nior</div><div class="flow-badge badge-jr">Jr</div></div>
+    <div class="flow-node" data-detail="jr-auto"><div class="flow-pct verde">40%</div><div class="flow-name">Automa&ccedil;&atilde;o</div><div class="flow-sub">2&ordf; mais acess&iacute;vel</div><div class="flow-badge badge-jr">Jr</div></div>
+    <div class="flow-node" data-detail="jr-testes"><div class="flow-pct lilas">26%</div><div class="flow-name">Testes e QA</div><div class="flow-sub">Intermedi&aacute;rio</div><div class="flow-badge badge-jr">Jr</div></div>
+    <div class="flow-node" data-detail="jr-projetos"><div class="flow-pct lilas">24%</div><div class="flow-name">Projetos</div><div class="flow-sub">Gest&atilde;o + Scrum</div><div class="flow-badge badge-jr">Jr</div></div>
+    <div class="flow-node" data-detail="jr-dev"><div class="flow-pct roxo">22%</div><div class="flow-name">Dev Software</div><div class="flow-sub">Fronteira t&eacute;cnica</div><div class="flow-badge badge-jr">Jr</div></div>
+    <div class="flow-node" data-detail="jr-dados"><div class="flow-pct roxo">18%</div><div class="flow-name">Dados e IA</div><div class="flow-sub">Alta especializa&ccedil;&atilde;o</div><div class="flow-badge badge-jr">Jr</div></div>
+    <div class="flow-node" data-detail="jr-seg"><div class="flow-pct coral">17%</div><div class="flow-name">Seguran&ccedil;a</div><div class="flow-sub">Menor % j&uacute;nior</div><div class="flow-badge badge-jr">Jr</div></div>
+  </div>
+  <div class="detail-panel" id="jr-infra"><h4>Infraestrutura e Suporte &mdash; Stack J&uacute;nior</h4><div class="skill-tags"><span class="skill-tag lang">R (21.5%)</span><span class="skill-tag lang">Python (9%)</span><span class="skill-tag lang">SQL (7.7%)</span><span class="skill-tag hard">Cloud (22.1%)</span><span class="skill-tag hard">&Aacute;geis (13.1%)</span><span class="skill-tag tool">Office 365 (16.7%)</span><span class="skill-tag tool">Grafana (9.9%)</span><span class="skill-tag tool">Terraform (9.4%)</span><span class="skill-tag hard">Windows (28.8%)</span><span class="skill-tag hard">Linux (22.3%)</span><span class="skill-tag hard">AWS (16.6%)</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o (37.5%)</span><span class="skill-tag soft">Organiza&ccedil;&atilde;o (26%)</span></div></div>
+  <div class="detail-panel" id="jr-auto"><h4>Automa&ccedil;&atilde;o de Processos &mdash; Stack J&uacute;nior</h4><div class="skill-tags"><span class="skill-tag lang">R (21.6%)</span><span class="skill-tag lang">Python (20.1%)</span><span class="skill-tag lang">SQL (12.5%)</span><span class="skill-tag hard">API (16.4%)</span><span class="skill-tag hard">&Aacute;geis (9.9%)</span><span class="skill-tag hard">CI/CD (9.5%)</span><span class="skill-tag tool">Office 365 (10.4%)</span><span class="skill-tag tool">Excel (10.1%)</span><span class="skill-tag tool">Selenium (8.6%)</span><span class="skill-tag hard">SAP (6.7%)</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o (37.7%)</span><span class="skill-tag soft">Organiza&ccedil;&atilde;o (22.1%)</span></div></div>
+  <div class="detail-panel" id="jr-testes"><h4>Testes e QA &mdash; Stack J&uacute;nior</h4><div class="skill-tags"><span class="skill-tag lang">R (18.3%)</span><span class="skill-tag lang">Python (13.8%)</span><span class="skill-tag lang">Java (13.3%)</span><span class="skill-tag hard">&Aacute;geis (26.4%)</span><span class="skill-tag hard">CI/CD (22.8%)</span><span class="skill-tag hard">Scrum (22.2%)</span><span class="skill-tag hard">API (18.5%)</span><span class="skill-tag tool">Selenium (19.6%)</span><span class="skill-tag tool">Cypress (18%)</span><span class="skill-tag tool">Postman (13.6%)</span><span class="skill-tag soft">Criatividade (33.4%)</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o (31.7%)</span></div></div>
+  <div class="detail-panel" id="jr-projetos"><h4>Projetos e Gerenciamento &mdash; Stack J&uacute;nior</h4><div class="skill-tags"><span class="skill-tag lang">R (19.6%)</span><span class="skill-tag lang">SQL (11.5%)</span><span class="skill-tag hard">&Aacute;geis (24.1%)</span><span class="skill-tag hard">Scrum (16.9%)</span><span class="skill-tag hard">Cloud (12.5%)</span><span class="skill-tag hard">Kanban (10.2%)</span><span class="skill-tag hard">Product Mgmt (6.3%)</span><span class="skill-tag tool">Excel (13.1%)</span><span class="skill-tag tool">Office 365 (11.2%)</span><span class="skill-tag tool">Power BI (7.7%)</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o (42.5%)</span><span class="skill-tag soft">Organiza&ccedil;&atilde;o (34.6%)</span><span class="skill-tag soft">Lideran&ccedil;a (19.9%)</span></div></div>
+  <div class="detail-panel" id="jr-dev"><h4>Desenvolvimento de Software &mdash; Stack J&uacute;nior</h4><div class="skill-tags"><span class="skill-tag lang">JavaScript (28.1%)</span><span class="skill-tag lang">SQL (22.5%)</span><span class="skill-tag lang">Java (17.2%)</span><span class="skill-tag lang">Python (14.2%)</span><span class="skill-tag lang">TypeScript (11.2%)</span><span class="skill-tag hard">API (28.6%)</span><span class="skill-tag hard">&Aacute;geis (25.4%)</span><span class="skill-tag hard">CI/CD (19.7%)</span><span class="skill-tag hard">Cloud (19.5%)</span><span class="skill-tag tool">Git (25.2%)</span><span class="skill-tag tool">Docker (13.2%)</span><span class="skill-tag hard">React (19.3%)</span><span class="skill-tag hard">AWS (16.2%)</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o (33.6%)</span><span class="skill-tag soft">Criatividade (31.3%)</span></div></div>
+  <div class="detail-panel" id="jr-dados"><h4>Dados e IA &mdash; Stack J&uacute;nior</h4><div class="skill-tags"><span class="skill-tag lang">Python (50.7%)</span><span class="skill-tag lang">SQL (50.1%)</span><span class="skill-tag lang">R (25.7%)</span><span class="skill-tag hard">ML (28.3%)</span><span class="skill-tag hard">Cloud (23.6%)</span><span class="skill-tag hard">&Aacute;geis (14.8%)</span><span class="skill-tag tool">Power BI (31%)</span><span class="skill-tag tool">Excel (20.8%)</span><span class="skill-tag tool">Tableau (12.1%)</span><span class="skill-tag hard">AWS (19.1%)</span><span class="skill-tag hard">Spark (14.3%)</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o (39.8%)</span><span class="skill-tag soft">Criatividade (37.8%)</span><span class="skill-tag soft">Pens. Anal&iacute;tico (30.9%)</span><span class="skill-tag hot">IA &mdash; 2x sal&aacute;rio &gt;R$10k</span></div></div>
+  <div class="detail-panel" id="jr-seg"><h4>Seguran&ccedil;a da Informa&ccedil;&atilde;o &mdash; Stack J&uacute;nior</h4><div class="skill-tags"><span class="skill-tag lang">Python (15.9%)</span><span class="skill-tag lang">R (11.9%)</span><span class="skill-tag lang">Go (5.8%)</span><span class="skill-tag hard">Cloud (34.4%)</span><span class="skill-tag hard">Data Privacy (23.8%)</span><span class="skill-tag hard">OWASP (13.8%)</span><span class="skill-tag hard">Pentest (8.6%)</span><span class="skill-tag hard">Splunk (28.4%)</span><span class="skill-tag hard">Linux (26.9%)</span><span class="skill-tag tool">Office 365 (6.1%)</span><span class="skill-tag tool">Burp Suite (5.6%)</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o (41.6%)</span><span class="skill-tag soft">Criatividade (38.3%)</span></div></div>
+</div>
+
+<div class="conn-wrap"><div class="conn-line" style="margin:0 auto"></div><div class="conn-arrow"></div></div>
+
+<div class="transition-box">
+  <h5>Transi&ccedil;&atilde;o J&uacute;nior &rarr; Pleno/S&ecirc;nior &mdash; O salto que define a carreira</h5>
+  <p>~60% das vagas mapeadas est&atilde;o nos n&iacute;veis Pleno e S&ecirc;nior. P&oacute;s-gradua&ccedil;&atilde;o &eacute; exigida em apenas 3,6% dessas vagas. O que importa: <strong style="color:#fff">Metodologias &Aacute;geis</strong> (top 3 em todas as &aacute;reas), <strong style="color:#fff">Cloud</strong> (7&ndash;34%), <strong style="color:#fff">Comunica&ccedil;&atilde;o</strong> (#1 soft skill) e capacidade de traduzir tecnologia em valor de neg&oacute;cio.</p>
+</div>
+
+<!-- STAGE 2: Pleno/Sênior -->
+<div class="tree-stage">
+  <div class="stage-header"><div class="stage-num">2</div><div class="stage-title">Pleno / S&ecirc;nior &mdash; Onde a carreira se consolida</div></div>
+  <div class="stage-desc">Concentra ~60% de todas as vagas mapeadas. Clique para ver compet&ecirc;ncias de aprofundamento.</div>
+  <div class="flow-row" id="plenoNodes">
+    <div class="flow-node" data-detail="pl-infra"><div class="flow-pct verde">50%</div><div class="flow-name">Infraestrutura</div><div class="flow-badge badge-pl">Pl/Sr</div></div>
+    <div class="flow-node" data-detail="pl-auto"><div class="flow-pct verde">53%</div><div class="flow-name">Automa&ccedil;&atilde;o</div><div class="flow-badge badge-pl">Pl/Sr</div></div>
+    <div class="flow-node" data-detail="pl-testes"><div class="flow-pct lilas">65%</div><div class="flow-name">Testes e QA</div><div class="flow-badge badge-pl">Pl/Sr</div></div>
+    <div class="flow-node" data-detail="pl-projetos"><div class="flow-pct lilas">54%</div><div class="flow-name">Projetos</div><div class="flow-badge badge-pl">Pl/Sr</div></div>
+    <div class="flow-node" data-detail="pl-dev"><div class="flow-pct roxo">73%</div><div class="flow-name">Dev Software</div><div class="flow-badge badge-pl">Pl/Sr</div></div>
+    <div class="flow-node" data-detail="pl-dados"><div class="flow-pct roxo">76%</div><div class="flow-name">Dados e IA</div><div class="flow-badge badge-pl">Pl/Sr</div></div>
+    <div class="flow-node" data-detail="pl-seg"><div class="flow-pct coral">79%</div><div class="flow-name">Seguran&ccedil;a</div><div class="flow-badge badge-pl">Pl/Sr</div></div>
+  </div>
+  <div class="detail-panel" id="pl-infra"><h4>Infra Pleno: O que muda</h4><div class="skill-tags"><span class="skill-tag hard">Kubernetes (8.7%)</span><span class="skill-tag tool">Terraform avan&ccedil;ado</span><span class="skill-tag tool">Ansible (5.8%)</span><span class="skill-tag hard">GCP (5.6%)</span><span class="skill-tag soft">Resolu&ccedil;&atilde;o de problemas (20.2%)</span><span class="skill-tag soft">Lideran&ccedil;a (10.7%)</span><span class="skill-tag hot">Ingl&ecirc;s &mdash; 2x R$5&ndash;10k</span></div></div>
+  <div class="detail-panel" id="pl-auto"><h4>Automa&ccedil;&atilde;o Pleno: O que muda</h4><div class="skill-tags"><span class="skill-tag hard">Edge Computing (3%)</span><span class="skill-tag tool">Kafka (1.9%)</span><span class="skill-tag tool">Docker (3.4%)</span><span class="skill-tag soft">Lideran&ccedil;a (12.1%)</span><span class="skill-tag soft">Pensamento anal&iacute;tico (9.2%)</span><span class="skill-tag hot">Ingl&ecirc;s &mdash; 2x R$5&ndash;10k</span></div></div>
+  <div class="detail-panel" id="pl-testes"><h4>Testes Pleno: O que muda</h4><div class="skill-tags"><span class="skill-tag tool">Playwright (6.4%)</span><span class="skill-tag hard">Kubernetes (8.1%)</span><span class="skill-tag hard">Microservices (2.8%)</span><span class="skill-tag lang">Go (4.6%)</span><span class="skill-tag soft">Lideran&ccedil;a (10.9%)</span><span class="skill-tag hot">ML (2.6%)</span></div></div>
+  <div class="detail-panel" id="pl-projetos"><h4>Projetos Pleno: O que muda</h4><div class="skill-tags"><span class="skill-tag hard">Product Mgmt (6.3%)</span><span class="skill-tag hard">Lean (4.2%)</span><span class="skill-tag hard">ML (3.1%)</span><span class="skill-tag tool">Figma (3%)</span><span class="skill-tag soft">Lideran&ccedil;a (19.9%)</span><span class="skill-tag soft">Criatividade (33.2%)</span><span class="skill-tag hot">SAP (8.9%)</span></div></div>
+  <div class="detail-panel" id="pl-dev"><h4>Dev Pleno: O que muda</h4><div class="skill-tags"><span class="skill-tag hard">Microservices (8.9%)</span><span class="skill-tag hard">Kubernetes (8.2%)</span><span class="skill-tag hard">NoSQL (13.1%)</span><span class="skill-tag hard">GraphQL (3.6%)</span><span class="skill-tag hard">Serverless (3.4%)</span><span class="skill-tag lang">TypeScript (11.2%)</span><span class="skill-tag soft">Resolu&ccedil;&atilde;o de problemas (12.6%)</span><span class="skill-tag hot">IA &mdash; 2x sal&aacute;rio</span></div></div>
+  <div class="detail-panel" id="pl-dados"><h4>Dados/IA Pleno: O que muda</h4><div class="skill-tags"><span class="skill-tag hard">Snowflake (11.8%)</span><span class="skill-tag hard">Redes Neurais (7.4%)</span><span class="skill-tag tool">Airflow (8.1%)</span><span class="skill-tag tool">LangChain (3.3%)</span><span class="skill-tag hard">Serverless (4%)</span><span class="skill-tag hard">Data Privacy (4.8%)</span><span class="skill-tag soft">Organiza&ccedil;&atilde;o (28%)</span><span class="skill-tag hot">Ingl&ecirc;s &mdash; 2x R$5&ndash;10k</span></div></div>
+  <div class="detail-panel" id="pl-seg"><h4>Seguran&ccedil;a Pleno: O que muda</h4><div class="skill-tags"><span class="skill-tag hard">Pentest avan&ccedil;ado (8.6%)</span><span class="skill-tag hard">Kubernetes (4.8%)</span><span class="skill-tag hard">CI/CD (6.5%)</span><span class="skill-tag hard">API (4.8%)</span><span class="skill-tag tool">Docker (4.6%)</span><span class="skill-tag soft">Lideran&ccedil;a (17%)</span><span class="skill-tag hot">Ingl&ecirc;s &mdash; 2x R$5&ndash;10k</span></div></div>
+</div>
+
+<div class="conn-wrap"><div class="conn-line" style="margin:0 auto"></div><div class="conn-arrow"></div></div>
+
+<div class="transition-box">
+  <h5>Transi&ccedil;&atilde;o Pleno/S&ecirc;nior &rarr; Especialista/Lideran&ccedil;a &mdash; O funil se estreita</h5>
+  <p>Apenas 9,4% das vagas p&uacute;blicas s&atilde;o de lideran&ccedil;a. A maioria dessas posi&ccedil;&otilde;es &eacute; preenchida via headhunter ou promo&ccedil;&atilde;o interna. P&oacute;s-gradua&ccedil;&atilde;o sobe para 9,3% de exig&ecirc;ncia neste n&iacute;vel. O profissional precisa parar de falar s&oacute; de c&oacute;digo e come&ccedil;ar a falar de <strong style="color:#fff">impacto, ROI e estrat&eacute;gia de produto</strong>.</p>
+</div>
+
+<!-- STAGE 3: Liderança -->
+<div class="tree-stage">
+  <div class="stage-header"><div class="stage-num">3</div><div class="stage-title">Lideran&ccedil;a T&eacute;cnica / Especialista</div></div>
+  <div class="stage-desc">9,4% das vagas p&uacute;blicas. Projetos e Gerenciamento se destaca com 21% de lideran&ccedil;a.</div>
+  <div class="flow-row">
+    <div class="flow-node" data-detail="lid-tech"><div class="flow-pct roxo">~5%</div><div class="flow-name">Tech Lead / Staff</div><div class="flow-sub">Refer&ecirc;ncia t&eacute;cnica do time</div><div class="flow-badge badge-sr">Esp</div></div>
+    <div class="flow-node" data-detail="lid-mgr"><div class="flow-pct coral">~4%</div><div class="flow-name">Eng. Manager / PM</div><div class="flow-sub">Gest&atilde;o de pessoas e delivery</div><div class="flow-badge badge-lid">Lid</div></div>
+    <div class="flow-node" data-detail="lid-proj"><div class="flow-pct lilas">21%</div><div class="flow-name">Lid. Projetos</div><div class="flow-sub">&Aacute;rea com mais lideran&ccedil;a</div><div class="flow-badge badge-lid">Lid</div></div>
+  </div>
+  <div class="detail-panel" id="lid-tech"><h4>Para Tech Lead / Staff Engineer</h4><p style="font-size:.82rem;color:var(--corpo);margin-bottom:.5rem">Caminho t&eacute;cnico profundo. Exige arquitetura, mentoria e decis&otilde;es de design de sistema.</p><div class="skill-tags"><span class="skill-tag hard">Microservices</span><span class="skill-tag hard">Cloud Architecture</span><span class="skill-tag hard">System Design</span><span class="skill-tag soft">Mentoria</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o (33&ndash;42%)</span><span class="skill-tag hot">P&oacute;s-grad: 9.3% exig&ecirc;ncia</span></div></div>
+  <div class="detail-panel" id="lid-mgr"><h4>Para Engineering Manager</h4><p style="font-size:.82rem;color:var(--corpo);margin-bottom:.5rem">Caminho de gest&atilde;o de pessoas. O gargalo real &eacute; a junioriza&ccedil;&atilde;o &mdash; l&iacute;deres promovidos cedo demais.</p><div class="skill-tags"><span class="skill-tag soft">Lideran&ccedil;a</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o</span><span class="skill-tag soft">Organiza&ccedil;&atilde;o</span><span class="skill-tag hard">Product Mgmt</span><span class="skill-tag hard">M&eacute;tricas / KPIs</span><span class="skill-tag hot">Vis&atilde;o de Neg&oacute;cio</span></div></div>
+  <div class="detail-panel" id="lid-proj"><h4>Para Lideran&ccedil;a em Projetos (21% das vagas)</h4><p style="font-size:.82rem;color:var(--corpo);margin-bottom:.5rem">&Aacute;rea com maior peso de lideran&ccedil;a. Gerir equipes, escopo e entrega em ambientes de alta press&atilde;o.</p><div class="skill-tags"><span class="skill-tag hard">Scrum (16.9%)</span><span class="skill-tag hard">Kanban (10.2%)</span><span class="skill-tag hard">Product Mgmt (6.3%)</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o (42.5%)</span><span class="skill-tag soft">Organiza&ccedil;&atilde;o (34.6%)</span><span class="skill-tag soft">Lideran&ccedil;a (19.9%)</span><span class="skill-tag hot">SAP (8.9%)</span></div></div>
+</div>
+
+<div class="conn-wrap"><div class="conn-line" style="margin:0 auto"></div><div class="conn-arrow"></div></div>
+
+<div class="transition-box">
+  <h5>Lideran&ccedil;a &rarr; C-Level &mdash; O topo do funil</h5>
+  <p>Gerentes de TI: R$20.950&ndash;R$35.050/m&ecirc;s. CTO e CIO: R$29.600&ndash;R$53.600/m&ecirc;s (Robert Half 2026). Essas posi&ccedil;&otilde;es raramente aparecem em plataformas p&uacute;blicas &mdash; s&atilde;o preenchidas via <strong style="color:#fff">headhunters, boards e networking de alto n&iacute;vel</strong>. O fator #1 de crescimento at&eacute; aqui: troca de empresa (47%).</p>
+</div>
+
+<!-- STAGE 4: C-Level -->
+<div class="tree-stage">
+  <div class="stage-header"><div class="stage-num">4</div><div class="stage-title">C-Suite &mdash; O topo</div></div>
+  <div class="stage-desc">Posi&ccedil;&otilde;es que n&atilde;o aparecem em vagas p&uacute;blicas. Sal&aacute;rios de R$29.600 a R$53.600 mensais.</div>
+  <div class="flow-row">
+    <div class="flow-node" data-detail="c-cto"><div class="flow-pct coral" style="font-size:1.4rem">R$29&ndash;53k</div><div class="flow-name">CTO / CIO</div><div class="flow-sub">Estrat&eacute;gia tecnol&oacute;gica + board</div><div class="flow-badge badge-lid">C-Level</div></div>
+    <div class="flow-node" data-detail="c-cpo"><div class="flow-pct roxo" style="font-size:1.4rem">R$20&ndash;35k</div><div class="flow-name">VP / Head / Diretor</div><div class="flow-sub">Gest&atilde;o de &aacute;rea inteira</div><div class="flow-badge badge-lid">C-Level</div></div>
+  </div>
+  <div class="detail-panel" id="c-cto"><h4>CTO / CIO &mdash; Compet&ecirc;ncias-chave</h4><div class="skill-tags"><span class="skill-tag soft">Vis&atilde;o estrat&eacute;gica</span><span class="skill-tag soft">Comunica&ccedil;&atilde;o com board</span><span class="skill-tag soft">Gest&atilde;o de P&amp;L</span><span class="skill-tag hard">Cloud Architecture</span><span class="skill-tag hard">Data-driven decision</span><span class="skill-tag hot">Networking &mdash; 31%</span><span class="skill-tag hot">Troca de empresa &mdash; 47%</span></div></div>
+  <div class="detail-panel" id="c-cpo"><h4>VP / Head / Diretor &mdash; Compet&ecirc;ncias-chave</h4><div class="skill-tags"><span class="skill-tag soft">Lideran&ccedil;a de l&iacute;deres</span><span class="skill-tag soft">Budget/Financeiro</span><span class="skill-tag soft">Influência organizacional</span><span class="skill-tag hard">OKRs e M&eacute;tricas</span><span class="skill-tag hard">Transforma&ccedil;&atilde;o digital</span><span class="skill-tag hot">P&oacute;s-grad: 9.3% exig&ecirc;ncia</span><span class="skill-tag hot">Ingl&ecirc;s &mdash; multiplicador salarial</span></div></div>
+</div>
+
+</div><!-- /arvore -->
+
+<!-- ═══════════ TAB 2: EXPLORAR POR ÁREA ═══════════ -->
+<div class="tab-panel" id="explorar">
+
+<div class="section-title">Explore a Trajet&oacute;ria Completa por &Aacute;rea</div>
+<div class="section-sub">Selecione uma &aacute;rea para ver o funil completo: da propor&ccedil;&atilde;o de senioridade &agrave;s compet&ecirc;ncias de cada n&iacute;vel.</div>
+<div class="accent-bar"></div>
+
+<div class="area-grid" id="areaExploreGrid">
+  <!-- JS fills -->
+</div>
+
+<div id="areaExploreDetail" style="display:none">
+  <div class="card" style="margin-bottom:1.5rem;border-top:3px solid var(--coral)">
+    <div class="label" id="aeLabel"></div>
+    <h3 style="font-size:1.1rem;font-weight:700;color:var(--roxo);margin:.35rem 0 .75rem" id="aeTitle"></h3>
+
+    <div style="display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:1.25rem">
+      <div><span class="stat-inline"><span class="num" id="aeJr"></span><span class="unit">% J&uacute;nior</span></span></div>
+      <div><span class="stat-inline"><span class="num" id="aePl" style="color:var(--vd)"></span><span class="unit">% Pleno/S&ecirc;nior</span></span></div>
+      <div><span class="stat-inline"><span class="num" id="aeLid" style="color:var(--roxo)"></span><span class="unit">% Lideran&ccedil;a</span></span></div>
+    </div>
+
+    <h4 style="font-size:.85rem;font-weight:700;color:var(--roxo);margin-bottom:.5rem">&#128218; J&uacute;nior &rarr; Pleno: Compet&ecirc;ncias-chave</h4>
+    <div class="skill-tags" id="aeSkillsJrPl"></div>
+
+    <h4 style="font-size:.85rem;font-weight:700;color:var(--roxo);margin:.75rem 0 .5rem">&#128640; Pleno &rarr; Lideran&ccedil;a: Compet&ecirc;ncias de transi&ccedil;&atilde;o</h4>
+    <div class="skill-tags" id="aeSkillsPlLid"></div>
+
+    <h4 style="font-size:.85rem;font-weight:700;color:var(--roxo);margin:.75rem 0 .5rem">&#127919; Top 5 Linguagens</h4>
+    <div class="skill-tags" id="aeLangs"></div>
+
+    <h4 style="font-size:.85rem;font-weight:700;color:var(--roxo);margin:.75rem 0 .5rem">&#128295; Top 5 Ferramentas</h4>
+    <div class="skill-tags" id="aeTools"></div>
+
+    <h4 style="font-size:.85rem;font-weight:700;color:var(--roxo);margin:.75rem 0 .5rem">&#9729;&#65039; Top 5 Sistemas/Plataformas</h4>
+    <div class="skill-tags" id="aeSystems"></div>
+  </div>
+</div>
+
+</div><!-- /explorar -->
+
+<!-- ═══════════ TAB 3: TRANSIÇÕES ═══════════ -->
+<div class="tab-panel" id="transicoes">
+
+<div class="section-title">Transi&ccedil;&otilde;es entre &Aacute;reas</div>
+<div class="section-sub">Quais compet&ecirc;ncias um profissional precisa desenvolver ao migrar de uma &aacute;rea para outra? An&aacute;lise cruzada dos stacks exigidos.</div>
+<div class="accent-bar"></div>
+
+<p style="font-size:.85rem;color:var(--corpo);margin-bottom:.75rem">Selecione a <strong>origem</strong> e o <strong>destino</strong> da transi&ccedil;&atilde;o:</p>
+
+<div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;align-items:end">
+  <div>
+    <label style="font-size:.7rem;font-weight:600;color:var(--sec);display:block;margin-bottom:.25rem">DE:</label>
+    <select id="transFrom" style="font-family:inherit;padding:.5rem .75rem;border-radius:8px;border:1.5px solid var(--border);font-size:.82rem;background:var(--card);color:var(--corpo);min-width:200px">
+      <option value="dev">Desenvolvimento de Software</option>
+      <option value="dados">Dados e IA</option>
+      <option value="infra">Infraestrutura e Suporte</option>
+      <option value="projetos">Projetos e Gerenciamento</option>
+      <option value="testes">Testes e QA</option>
+      <option value="seg">Seguran&ccedil;a da Informa&ccedil;&atilde;o</option>
+      <option value="auto">Automa&ccedil;&atilde;o de Processos</option>
+    </select>
+  </div>
+  <div style="font-size:1.5rem;color:var(--coral);font-weight:800;padding-bottom:.35rem">&rarr;</div>
+  <div>
+    <label style="font-size:.7rem;font-weight:600;color:var(--sec);display:block;margin-bottom:.25rem">PARA:</label>
+    <select id="transTo" style="font-family:inherit;padding:.5rem .75rem;border-radius:8px;border:1.5px solid var(--border);font-size:.82rem;background:var(--card);color:var(--corpo);min-width:200px">
+      <option value="dados">Dados e IA</option>
+      <option value="dev">Desenvolvimento de Software</option>
+      <option value="infra">Infraestrutura e Suporte</option>
+      <option value="projetos">Projetos e Gerenciamento</option>
+      <option value="testes">Testes e QA</option>
+      <option value="seg">Seguran&ccedil;a da Informa&ccedil;&atilde;o</option>
+      <option value="auto">Automa&ccedil;&atilde;o de Processos</option>
+    </select>
+  </div>
+  <button id="transBtn" style="font-family:inherit;padding:.5rem 1.25rem;border-radius:8px;border:none;background:var(--roxo);color:#fff;font-size:.82rem;font-weight:600;cursor:pointer;transition:background .2s">Analisar</button>
+</div>
+
+<div id="transResult" style="display:none">
+  <div class="card" style="border-left:4px solid var(--coral);margin-bottom:1rem">
+    <div class="label" id="trLabel"></div>
+    <h4 style="font-size:1rem;font-weight:700;color:var(--roxo);margin:.35rem 0 .75rem" id="trTitle"></h4>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem" id="trColumns">
+      <div>
+        <h5 style="font-size:.75rem;font-weight:700;color:var(--vd);margin-bottom:.4rem">&#9989; Voc&ecirc; j&aacute; tem</h5>
+        <div class="skill-tags" id="trShared"></div>
+      </div>
+      <div>
+        <h5 style="font-size:.75rem;font-weight:700;color:var(--coral);margin-bottom:.4rem">&#128640; Precisa desenvolver</h5>
+        <div class="skill-tags" id="trNeeded"></div>
+      </div>
+      <div>
+        <h5 style="font-size:.75rem;font-weight:700;color:var(--sec);margin-bottom:.4rem">&#128161; Pode soltar</h5>
+        <div class="skill-tags" id="trDrop"></div>
+      </div>
+    </div>
+
+    <div class="transition-box" style="margin:0">
+      <h5>Dica estrat&eacute;gica</h5>
+      <p id="trTip"></p>
+    </div>
+  </div>
+</div>
+
+<h3 style="font-size:1.05rem;font-weight:700;color:var(--roxo);margin:2rem 0 .75rem">Transi&ccedil;&otilde;es Mais Comuns (com base nos dados)</h3>
+<div class="crossroad-grid">
+  <div class="crossroad-card"><div class="from-to">Dev Software &rarr; Dados e IA</div><h5>O caminho mais natural</h5><p>Python (14.2% &rarr; 50.7%) e SQL (22.5% &rarr; 50.1%) j&aacute; est&atilde;o no stack de Dev. Falta: ML (28.3%), Power BI (31%), Spark (14.3%), Snowflake (11.8%). Pensamento anal&iacute;tico sobe de irrelevante para 30.9%.</p></div>
+  <div class="crossroad-card"><div class="from-to">Dev Software &rarr; Projetos e Ger.</div><h5>Do c&oacute;digo &agrave; gest&atilde;o</h5><p>&Aacute;geis (25.4% &rarr; 24.1%) e Scrum j&aacute; est&atilde;o presentes. Ganho: Lideran&ccedil;a sobe de 12% para 19.9%, Comunica&ccedil;&atilde;o de 33.6% para 42.5%. Precisa: Product Mgmt (6.3%), Excel/Power BI, SAP (8.9%).</p></div>
+  <div class="crossroad-card"><div class="from-to">Infra &rarr; Seguran&ccedil;a</div><h5>Especializa&ccedil;&atilde;o vertical</h5><p>Linux (22.3% &rarr; 26.9%) e Cloud (22.1% &rarr; 34.4%) s&atilde;o base compartilhada. Falta: Splunk (28.4%), OWASP (13.8%), Pentest (8.6%), Data Privacy (23.8%), Burp Suite (5.6%). Barreira alta &mdash; 79% das vagas s&atilde;o Pl/Sr.</p></div>
+  <div class="crossroad-card"><div class="from-to">Testes &rarr; Dev Software</div><h5>Do QA ao desenvolvimento</h5><p>CI/CD (22.8% &rarr; 19.7%) e API (18.5% &rarr; 28.6%) s&atilde;o pontes. Falta: React (19.3%), Angular (12.8%), TypeScript (11.2%), Docker (13.2%). JavaScript sobe de 10.9% para 28.1%.</p></div>
+  <div class="crossroad-card"><div class="from-to">Dados e IA &rarr; Seguran&ccedil;a</div><h5>Do dado &agrave; prote&ccedil;&atilde;o</h5><p>Python (50.7% &rarr; 15.9%), Cloud (23.6% &rarr; 34.4%) e Data Privacy (4.8% &rarr; 23.8%) conectam. Falta: Splunk (28.4%), OWASP (13.8%), Linux (26.9%), Pentest (8.6%). Perfil raro e muito valorizado.</p></div>
+  <div class="crossroad-card"><div class="from-to">Qualquer &Aacute;rea &rarr; Lideran&ccedil;a</div><h5>A transi&ccedil;&atilde;o universal</h5><p>Comunica&ccedil;&atilde;o (31&ndash;42%) &eacute; #1 em quase todas as &aacute;reas. Lideran&ccedil;a sobe de 10&ndash;12% para 17&ndash;20% na transi&ccedil;&atilde;o. P&oacute;s-grad exigida em 9.3% das vagas de lideran&ccedil;a vs 3.6% Pleno. O gap real: vis&atilde;o de neg&oacute;cio.</p></div>
+</div>
+
+</div><!-- /transicoes -->
+
+<!-- ═══════════ TAB 4: SANKEY ═══════════ -->
+<div class="tab-panel" id="sankey">
+
+<div class="section-title">Fluxo de Carreiras Tech &mdash; Diagrama Sankey</div>
+<div class="section-sub">Visualize os fluxos de profissionais desde a porta de entrada, passando pelas &aacute;reas de atua&ccedil;&atilde;o, n&iacute;veis de senioridade, at&eacute; a lideran&ccedil;a e C-suite. A espessura de cada fluxo &eacute; proporcional ao volume de profissionais naquele caminho.</div>
+<div class="accent-bar"></div>
+
+<div class="sankey-legend" id="sankeyLegend"></div>
+
+<div class="sankey-controls">
+  <label>Destacar &aacute;rea:</label>
+  <select id="sankeyHighlight">
+    <option value="all">Todas</option>
+    <option value="dev">Dev Software</option>
+    <option value="dados">Dados e IA</option>
+    <option value="infra">Infraestrutura</option>
+    <option value="projetos">Projetos</option>
+    <option value="testes">Testes e QA</option>
+    <option value="seg">Seguran&ccedil;a</option>
+    <option value="auto">Automa&ccedil;&atilde;o</option>
+  </select>
+</div>
+
+<div class="sankey-container">
+  <div class="sankey-tooltip" id="sankeyTip"></div>
+  <div id="sankeyChart"></div>
+</div>
+
+<div class="card" style="margin-top:1.5rem;border-left:4px solid var(--coral)">
+  <div class="label">Leitura do diagrama</div>
+  <p style="font-size:.82rem;color:var(--corpo);line-height:1.6;margin-top:.35rem">Da <strong>esquerda para a direita</strong>: o fluxo come&ccedil;a nas portas de entrada (est&aacute;gio, transi&ccedil;&atilde;o, bootcamp, outros), passa pelas 7 macro&aacute;reas no n&iacute;vel J&uacute;nior, avan&ccedil;a para Pleno/S&ecirc;nior, depois para Lideran&ccedil;a/Especialista e culmina no C-suite. Os n&uacute;meros representam distribui&ccedil;&atilde;o proporcional &mdash; passe o mouse sobre qualquer fluxo para ver os detalhes. Use o filtro acima para isolar uma &aacute;rea espec&iacute;fica.</p>
+</div>
+
+</div><!-- /sankey -->
+
+</div><!-- /wrap -->
+
+<footer class="footer"><strong>inteli</strong> &middot; Instituto de Tecnologia e Lideran&ccedil;a &middot; Estudo de Carreiras 2025 &mdash; &Aacute;rvore de Carreiras Tech</footer>
+
+<script>
+// ── TAB NAV ──
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ── FLOW NODE CLICK ──
+document.querySelectorAll('.flow-node').forEach(node=>{
+  node.addEventListener('click',()=>{
+    const id=node.dataset.detail;if(!id)return;
+    const panel=document.getElementById(id);if(!panel)return;
+    const parent=node.closest('.tree-stage')||node.closest('.tab-panel');
+    parent.querySelectorAll('.flow-node').forEach(n=>n.classList.remove('selected'));
+    parent.querySelectorAll('.detail-panel').forEach(p=>p.classList.remove('active'));
+    node.classList.add('selected');
+    panel.classList.add('active');
+  });
+});
+
+// ── AREA DATA ──
+const AREAS={
+  dev:{name:'Desenvolvimento de Software',jr:22,pl:73,sr:5,lid:0,
+    concepts:['API (28.6%)','Ágeis (25.4%)','CI/CD (19.7%)','Cloud (19.5%)','Scrum (17.1%)'],
+    langs:['JavaScript (28.1%)','SQL (22.5%)','Java (17.2%)','Python (14.2%)','TypeScript (11.2%)'],
+    tools:['Git (25.2%)','Docker (13.2%)','Office 365 (5.7%)','Excel (5.7%)','Figma (5.3%)'],
+    systems:['React (19.3%)','AWS (16.2%)','Angular (12.8%)','PostgreSQL (10.5%)','Azure (10%)'],
+    jrPl:['Microservices','Kubernetes','NoSQL','GraphQL','Serverless','TypeScript avançado','Inglês'],
+    plLid:['System Design','Visão de Negócio','Liderança de equipe','Product Mgmt','Mentoria'],
+    softTop:'Comunicação (33.6%), Criatividade (31.3%), Organização (23.9%)'
+  },
+  dados:{name:'Dados e IA',jr:18,pl:76,sr:6,lid:0,
+    concepts:['ML (28.3%)','Cloud (23.6%)','Ágeis (14.8%)','API (8.8%)','CI/CD (8.7%)'],
+    langs:['Python (50.7%)','SQL (50.1%)','R (25.7%)','JavaScript (6%)','Go (4.4%)'],
+    tools:['Power BI (31%)','Excel (20.8%)','Tableau (12.1%)','Git (10.3%)','Airflow (8.1%)'],
+    systems:['AWS (19.1%)','Azure (16.8%)','Spark (14.3%)','GCP (12%)','Snowflake (11.8%)'],
+    jrPl:['Redes Neurais','Snowflake','Airflow','LangChain','Data Privacy','Serverless'],
+    plLid:['Arquitetura de dados','Visão de Negócio','Comunicação executiva','IA estratégica','Mentoria'],
+    softTop:'Comunicação (39.8%), Criatividade (37.8%), Pens. Analítico (30.9%)'
+  },
+  infra:{name:'Infraestrutura e Suporte',jr:43,pl:50,sr:6,lid:1,
+    concepts:['Cloud (22.1%)','Ágeis (13.1%)','CI/CD (9.6%)','Scrum (4%)','API (3.2%)'],
+    langs:['R (21.5%)','Python (9%)','SQL (7.7%)','Go (3.8%)','Java (2.6%)'],
+    tools:['Office 365 (16.7%)','Grafana (9.9%)','Terraform (9.4%)','Docker (6.8%)','Excel (6.6%)'],
+    systems:['Windows (28.8%)','Linux (22.3%)','AWS (16.6%)','Azure (13.7%)','Kubernetes (8.7%)'],
+    jrPl:['Kubernetes avançado','Terraform avançado','Ansible','GCP','Resolução de problemas'],
+    plLid:['Arquitetura cloud','Gestão de incidentes','Liderança','Budget de infra','Comunicação com stakeholders'],
+    softTop:'Comunicação (37.5%), Organização (26%), Criatividade (25.4%)'
+  },
+  projetos:{name:'Projetos e Gerenciamento',jr:24,pl:54,sr:1,lid:21,
+    concepts:['Ágeis (24.1%)','Scrum (16.9%)','Cloud (12.5%)','Kanban (10.2%)','PM (6.3%)'],
+    langs:['R (19.6%)','SQL (11.5%)','Python (6%)','Go (3.9%)','C++ (3.9%)'],
+    tools:['Excel (13.1%)','Office 365 (11.2%)','Power BI (7.7%)','Jira (7.7%)','Figma (3%)'],
+    systems:['SAP (8.9%)','AWS (6.1%)','Azure (5.9%)','Windows (4.2%)','Oracle (3.3%)'],
+    jrPl:['Product Mgmt','Lean','ML básico','Visão de Negócio','Criatividade'],
+    plLid:['Gestão de P&L','Comunicação executiva','Influência organizacional','Estratégia de produto','OKRs'],
+    softTop:'Comunicação (42.5%), Organização (34.6%), Criatividade (33.2%)'
+  },
+  testes:{name:'Testes e Qualidade',jr:26,pl:65,sr:6,lid:3,
+    concepts:['Ágeis (26.4%)','CI/CD (22.8%)','Scrum (22.2%)','API (18.5%)','Kanban (14.1%)'],
+    langs:['R (18.3%)','Python (13.8%)','Java (13.3%)','SQL (13.1%)','JavaScript (10.9%)'],
+    tools:['Selenium (19.6%)','Cypress (18%)','Jira (14.2%)','Postman (13.6%)','Git (11.5%)'],
+    systems:['AWS (10.6%)','Azure (9.4%)','Kubernetes (8.1%)','GitLab (6.7%)','Linux (5.7%)'],
+    jrPl:['Playwright','Kubernetes','Microservices','Go','ML básico'],
+    plLid:['Liderança de QA','Estratégia de testes','Comunicação com POs','Métricas de qualidade','Mentoria'],
+    softTop:'Criatividade (33.4%), Comunicação (31.7%), Organização (23.9%)'
+  },
+  seg:{name:'Segurança da Informação',jr:17,pl:79,sr:4,lid:0,
+    concepts:['Cloud (34.4%)','Data Privacy (23.8%)','OWASP (13.8%)','Ágeis (10.6%)','Pentest (8.6%)'],
+    langs:['Python (15.9%)','R (11.9%)','Go (5.8%)','SQL (4%)','C++ (3.1%)'],
+    tools:['Office 365 (6.1%)','Burp Suite (5.6%)','Terraform (5.2%)','Grafana (5%)','Docker (4.6%)'],
+    systems:['Splunk (28.4%)','Linux (26.9%)','Windows (24.2%)','AWS (24%)','Azure (22.3%)'],
+    jrPl:['Pentest avançado','Kubernetes','CI/CD','API Security','Docker avançado'],
+    plLid:['Gestão de risco','Compliance (LGPD)','Comunicação de incidentes','Liderança de SOC','Visão regulatória'],
+    softTop:'Comunicação (41.6%), Criatividade (38.3%), Organização (30.8%)'
+  },
+  auto:{name:'Automação de Processos',jr:40,pl:53,sr:6,lid:1,
+    concepts:['API (16.4%)','Ágeis (9.9%)','CI/CD (9.5%)','Scrum (7.6%)','Cloud (6.9%)'],
+    langs:['R (21.6%)','Python (20.1%)','SQL (12.5%)','JavaScript (9%)','Java (7.1%)'],
+    tools:['Office 365 (10.4%)','Excel (10.1%)','Selenium (8.6%)','Jira (8.2%)','Git (7.8%)'],
+    systems:['SAP (6.7%)','Linux (5.8%)','AWS (3.9%)','GitHub (3.7%)','Azure (3.2%)'],
+    jrPl:['Edge Computing','Kafka','Docker avançado','Pensamento analítico','Liderança'],
+    plLid:['Visão de Negócio','Gestão de processos','Comunicação executiva','Lean avançado','Transformação digital'],
+    softTop:'Comunicação (37.7%), Organização (22.1%), Criatividade (18.8%)'
+  }
+};
+
+// ── BUILD AREA GRID ──
+const grid=document.getElementById('areaExploreGrid');
+const colors={dev:'#2e2640',dados:'#2e2640',infra:'#066d73',projetos:'#90a5e5',testes:'#90a5e5',seg:'#ff4545',auto:'#066d73'};
+Object.entries(AREAS).forEach(([key,a])=>{
+  const card=document.createElement('div');
+  card.className='area-card';
+  card.dataset.area=key;
+  card.innerHTML=`<h4>${a.name}</h4>
+    <div style="font-size:.72rem;color:var(--sec);margin-bottom:.35rem">Soft skills: ${a.softTop}</div>
+    <div class="area-mini-bars">
+      <div class="mini-bar-row"><div class="mini-bar-label">Jr ${a.jr}%</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${a.jr}%;background:var(--verde)"></div></div></div>
+      <div class="mini-bar-row"><div class="mini-bar-label">Pl/Sr ${a.pl}%</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${a.pl}%;background:var(--vd)"></div></div></div>
+      <div class="mini-bar-row"><div class="mini-bar-label">Lid ${a.lid}%</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${Math.max(a.lid,1)}%;background:var(--coral)"></div></div></div>
+    </div>`;
+  card.addEventListener('click',()=>showAreaDetail(key));
+  grid.appendChild(card);
+});
+
+function showAreaDetail(key){
+  const a=AREAS[key];
+  document.querySelectorAll('.area-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelector(`.area-card[data-area="${key}"]`).classList.add('selected');
+  document.getElementById('areaExploreDetail').style.display='block';
+  document.getElementById('aeLabel').textContent=a.name;
+  document.getElementById('aeTitle').textContent=`Funil completo: ${a.jr}% Jr → ${a.pl}% Pl/Sr → ${a.lid}% Liderança`;
+  document.getElementById('aeJr').textContent=a.jr;
+  document.getElementById('aePl').textContent=a.pl;
+  document.getElementById('aeLid').textContent=a.lid;
+  document.getElementById('aeSkillsJrPl').innerHTML=a.jrPl.map(s=>`<span class="skill-tag hard">${s}</span>`).join('');
+  document.getElementById('aeSkillsPlLid').innerHTML=a.plLid.map(s=>`<span class="skill-tag soft">${s}</span>`).join('');
+  document.getElementById('aeLangs').innerHTML=a.langs.map(s=>`<span class="skill-tag lang">${s}</span>`).join('');
+  document.getElementById('aeTools').innerHTML=a.tools.map(s=>`<span class="skill-tag tool">${s}</span>`).join('');
+  document.getElementById('aeSystems').innerHTML=a.systems.map(s=>`<span class="skill-tag hard">${s}</span>`).join('');
+}
+
+// ── TRANSITIONS ENGINE ──
+document.getElementById('transBtn').addEventListener('click',analyzeTransition);
+
+function analyzeTransition(){
+  const fromKey=document.getElementById('transFrom').value;
+  const toKey=document.getElementById('transTo').value;
+  if(fromKey===toKey){alert('Selecione áreas diferentes.');return;}
+  const from=AREAS[fromKey],to=AREAS[toKey];
+
+  const fromSet=new Set([...from.concepts,...from.langs,...from.tools,...from.systems].map(s=>s.replace(/\s*\([\d.]+%\)/,'')));
+  const toAll=[...to.concepts,...to.langs,...to.tools,...to.systems];
+  const toSet=new Set(toAll.map(s=>s.replace(/\s*\([\d.]+%\)/,'')));
+
+  const shared=[],needed=[],drop=[];
+  toAll.forEach(s=>{const name=s.replace(/\s*\([\d.]+%\)/,'');if(fromSet.has(name))shared.push(s);else needed.push(s);});
+  [...from.concepts,...from.langs,...from.tools,...from.systems].forEach(s=>{const name=s.replace(/\s*\([\d.]+%\)/,'');if(!toSet.has(name))drop.push(s);});
+
+  document.getElementById('transResult').style.display='block';
+  document.getElementById('trLabel').textContent='Análise de Transição';
+  document.getElementById('trTitle').textContent=`${from.name} → ${to.name}`;
+  document.getElementById('trShared').innerHTML=shared.slice(0,8).map(s=>`<span class="skill-tag lang">${s}</span>`).join('')||'<span style="font-size:.78rem;color:var(--sec)">Poucas sobreposições diretas</span>';
+  document.getElementById('trNeeded').innerHTML=needed.slice(0,8).map(s=>`<span class="skill-tag hot">${s}</span>`).join('');
+  document.getElementById('trDrop').innerHTML=drop.slice(0,6).map(s=>`<span class="skill-tag tool" style="opacity:.6">${s}</span>`).join('');
+
+  const tips={
+    'dev-dados':'Python e SQL já estão no seu stack. Foque em ML, Power BI e Spark. Pensamento analítico vira skill #3.',
+    'dev-projetos':'Ágeis e Scrum já são sua base. Desenvolva Product Mgmt, Excel avançado e Comunicação (sobe de 33.6% para 42.5%).',
+    'dev-seg':'Cloud é ponte (19.5% → 34.4%). Precisa de Splunk, OWASP, Pentest e Linux aprofundado. Barreira alta: 79% Pl/Sr.',
+    'dados-dev':'Python e SQL são universais. Falta: JavaScript (6% → 28.1%), React (19.3%), Git (10.3% → 25.2%). Mais prático e menos analítico.',
+    'dados-seg':'Data Privacy (4.8% → 23.8%) e Cloud (23.6% → 34.4%) são pontes. Falta Splunk, OWASP e Pentest. Perfil raro.',
+    'infra-seg':'Linux e Cloud são base forte. Adicione Splunk (28.4%), OWASP (13.8%), Pentest (8.6%). Transição mais natural do mercado.',
+    'infra-dev':'Cloud é compartilhado. Precisa de JavaScript, React, Git/Docker workflow, API design. Grande salto técnico.',
+    'testes-dev':'CI/CD e API são pontes fortes. Falta React/Angular, TypeScript e Docker. JavaScript sobe de 10.9% para 28.1%.',
+    'projetos-dados':'Scrum e Ágeis já dominados. Precisa profundidade técnica: Python (6% → 50.7%), SQL (11.5% → 50.1%), ML, Power BI.',
+    'seg-dados':'Python compartilhado. Falta SQL profundo, ML (28.3%), Power BI (31%), Spark. Mindset muda de defesa para análise.',
+  };
+  const tipKey=fromKey+'-'+toKey;
+  const tipText=tips[tipKey]||`Analise as competências em vermelho — são as que o destino exige e a origem não desenvolve. Comunicação é universal e transferível.`;
+  document.getElementById('trTip').textContent=tipText;
+}
+
+// ── SANKEY DIAGRAM ──
+// Load D3 and d3-sankey dynamically
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);})}
+
+async function initSankey(){
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js');
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3-sankey/0.12.3/d3-sankey.min.js');
+  buildSankey();
+}
+
+function buildSankey(){
+  const container=document.getElementById('sankeyChart');
+  container.innerHTML='';
+
+  // Responsive width
+  const cw=container.parentElement.clientWidth||1100;
+  const W=Math.min(cw,1200),H=720;
+  const margin={top:20,right:200,bottom:20,left:20};
+
+  // Color map for areas
+  const areaColors={
+    dev:'#2e2640',dados:'#5a3e8a',infra:'#066d73',projetos:'#90a5e5',
+    testes:'#6b8fd4',seg:'#ff4545',auto:'#89cea5'
+  };
+  const areaShort={dev:'Dev Software',dados:'Dados e IA',infra:'Infraestrutura',projetos:'Projetos',testes:'Testes e QA',seg:'Seguran\u00e7a',auto:'Automa\u00e7\u00e3o'};
+
+  // Build legend
+  const legend=document.getElementById('sankeyLegend');
+  legend.innerHTML='';
+  Object.entries(areaShort).forEach(([k,v])=>{
+    legend.innerHTML+=`<span><span class="swatch" style="background:${areaColors[k]}"></span>${v}</span>`;
+  });
+
+  // ═══ NODE DEFINITIONS ═══
+  // Layer 0: Entry points
+  // Layer 1: Areas (Jr)
+  // Layer 2: Areas (Pl/Sr)
+  // Layer 3: Leadership/Specialist
+  // Layer 4: C-Suite
+  const nodes=[
+    // Layer 0 - Entries
+    {id:'entry_estagio',  name:'Est\u00e1gio',        layer:0,color:'#757575'},
+    {id:'entry_transicao',name:'Transi\u00e7\u00e3o', layer:0,color:'#757575'},
+    {id:'entry_bootcamp', name:'Bootcamp',             layer:0,color:'#757575'},
+    {id:'entry_outros',   name:'Outros Caminhos',      layer:0,color:'#757575'},
+    // Layer 1 - Jr
+    {id:'jr_dev',     name:'Dev Jr',      layer:1,color:areaColors.dev,    area:'dev'},
+    {id:'jr_dados',   name:'Dados Jr',    layer:1,color:areaColors.dados,  area:'dados'},
+    {id:'jr_infra',   name:'Infra Jr',    layer:1,color:areaColors.infra,  area:'infra'},
+    {id:'jr_projetos',name:'Projetos Jr', layer:1,color:areaColors.projetos,area:'projetos'},
+    {id:'jr_testes',  name:'Testes Jr',   layer:1,color:areaColors.testes, area:'testes'},
+    {id:'jr_seg',     name:'Seg Jr',      layer:1,color:areaColors.seg,    area:'seg'},
+    {id:'jr_auto',    name:'Autom. Jr',   layer:1,color:areaColors.auto,   area:'auto'},
+    // Layer 2 - Pl/Sr
+    {id:'pl_dev',     name:'Dev Pl/Sr',     layer:2,color:areaColors.dev,    area:'dev'},
+    {id:'pl_dados',   name:'Dados Pl/Sr',   layer:2,color:areaColors.dados,  area:'dados'},
+    {id:'pl_infra',   name:'Infra Pl/Sr',   layer:2,color:areaColors.infra,  area:'infra'},
+    {id:'pl_projetos',name:'Projetos Pl/Sr',layer:2,color:areaColors.projetos,area:'projetos'},
+    {id:'pl_testes',  name:'Testes Pl/Sr',  layer:2,color:areaColors.testes, area:'testes'},
+    {id:'pl_seg',     name:'Seg Pl/Sr',     layer:2,color:areaColors.seg,    area:'seg'},
+    {id:'pl_auto',    name:'Autom. Pl/Sr',  layer:2,color:areaColors.auto,   area:'auto'},
+    // Layer 3 - Leadership
+    {id:'lid_tech',  name:'Tech Lead / Staff',     layer:3,color:'#2e2640'},
+    {id:'lid_mgr',   name:'Eng. Manager / PM',     layer:3,color:'#5a3e8a'},
+    {id:'lid_proj',  name:'L\u00edder de Projetos', layer:3,color:'#90a5e5'},
+    // Layer 4 - C-Suite
+    {id:'c_cto', name:'CTO / CIO',             layer:4,color:'#ff4545'},
+    {id:'c_vp',  name:'VP / Head / Diretor',   layer:4,color:'#2e2640'},
+  ];
+
+  const nodeMap={};
+  nodes.forEach((n,i)=>{n.index=i;nodeMap[n.id]=i;});
+
+  // ═══ LINK DEFINITIONS ═══
+  // Using study data: 19,655 total tech jobs
+  // Entry distribution (110 respondents): 39% stage, 21% transition, 15% bootcamp, 25% others
+  // Each area has a known Jr% from the data
+  // We compute proportional values using total=1000 as base
+
+  const totalBase=1000;
+  // Entry → proportional distribution
+  const entryW={entry_estagio:390,entry_transicao:210,entry_bootcamp:150,entry_outros:250};
+
+  // Area weights (based on typical market distribution of the 19,655 jobs)
+  // Dev: ~35%, Dados: ~20%, Infra: ~15%, Projetos: ~10%, Testes: ~8%, Seg: ~7%, Auto: ~5%
+  const areaDist={dev:350,dados:200,infra:150,projetos:100,testes:80,seg:70,auto:50};
+
+  // Entry → Jr distribution (proportional)
+  const links=[];
+  const areaKeys=['dev','dados','infra','projetos','testes','seg','auto'];
+
+  // Entry to Jr links
+  // Estágio feeds primarily into Jr-heavy areas
+  const entryToArea={
+    entry_estagio:  {dev:.30,dados:.15,infra:.22,projetos:.08,testes:.10,seg:.05,auto:.10},
+    entry_transicao:{dev:.25,dados:.20,infra:.10,projetos:.20,testes:.05,seg:.10,auto:.10},
+    entry_bootcamp: {dev:.45,dados:.20,infra:.05,projetos:.05,testes:.15,seg:.05,auto:.05},
+    entry_outros:   {dev:.30,dados:.15,infra:.15,projetos:.15,testes:.10,seg:.08,auto:.07}
+  };
+
+  Object.entries(entryToArea).forEach(([entry,dist])=>{
+    const entryTotal=entryW[entry];
+    areaKeys.forEach(a=>{
+      const v=Math.round(entryTotal*dist[a]);
+      if(v>0) links.push({source:nodeMap[entry],target:nodeMap['jr_'+a],value:v,area:a});
+    });
+  });
+
+  // Jr → Pl/Sr (using the actual percentages from data)
+  areaKeys.forEach(a=>{
+    const ad=AREAS[a];
+    const jrTotal=areaDist[a]*(ad.jr/100);
+    const plTotal=areaDist[a]*(ad.pl/100);
+    // Main flow: jr→pl within same area (dominant)
+    const mainFlow=Math.round(Math.min(jrTotal,plTotal)*0.85);
+    if(mainFlow>0) links.push({source:nodeMap['jr_'+a],target:nodeMap['pl_'+a],value:mainFlow,area:a});
+    // Small cross-area flows (career changers ~15%)
+    const crossFlow=Math.round(jrTotal*0.15);
+    if(crossFlow>2){
+      // Distribute cross-flows to related areas
+      const crossTargets={
+        dev:['dados','projetos'],dados:['dev','seg'],infra:['seg','auto'],
+        projetos:['dev','dados'],testes:['dev','auto'],seg:['infra','dados'],auto:['infra','testes']
+      };
+      crossTargets[a].forEach(t=>{
+        links.push({source:nodeMap['jr_'+a],target:nodeMap['pl_'+t],value:Math.round(crossFlow/2),area:a});
+      });
+    }
+  });
+
+  // Pl/Sr → Leadership
+  areaKeys.forEach(a=>{
+    const ad=AREAS[a];
+    const plTotal=areaDist[a]*(ad.pl/100);
+    const lidTotal=areaDist[a]*((ad.lid||1)/100);
+    // Tech leads from technical areas
+    if(['dev','dados','infra','seg','testes'].includes(a)){
+      links.push({source:nodeMap['pl_'+a],target:nodeMap['lid_tech'],value:Math.max(Math.round(lidTotal*0.5),2),area:a});
+    }
+    // Eng managers from all
+    links.push({source:nodeMap['pl_'+a],target:nodeMap['lid_mgr'],value:Math.max(Math.round(lidTotal*0.3),1),area:a});
+    // Project leaders mainly from projetos but some from others
+    if(a==='projetos'){
+      links.push({source:nodeMap['pl_'+a],target:nodeMap['lid_proj'],value:Math.round(lidTotal*0.8),area:a});
+    } else {
+      links.push({source:nodeMap['pl_'+a],target:nodeMap['lid_proj'],value:Math.max(Math.round(lidTotal*0.15),1),area:a});
+    }
+  });
+
+  // Leadership → C-Suite
+  links.push({source:nodeMap['lid_tech'],target:nodeMap['c_cto'],value:18,area:'dev'});
+  links.push({source:nodeMap['lid_tech'],target:nodeMap['c_vp'],value:8,area:'dev'});
+  links.push({source:nodeMap['lid_mgr'],target:nodeMap['c_cto'],value:10,area:'dados'});
+  links.push({source:nodeMap['lid_mgr'],target:nodeMap['c_vp'],value:14,area:'projetos'});
+  links.push({source:nodeMap['lid_proj'],target:nodeMap['c_vp'],value:20,area:'projetos'});
+  links.push({source:nodeMap['lid_proj'],target:nodeMap['c_cto'],value:5,area:'projetos'});
+
+  // ═══ BUILD SANKEY ═══
+  const svg=d3.select('#sankeyChart').append('svg')
+    .attr('width',W).attr('height',H)
+    .attr('viewBox',`0 0 ${W} ${H}`)
+    .attr('style','max-width:100%;height:auto');
+
+  const sankey=d3.sankey()
+    .nodeId(d=>d.index)
+    .nodeWidth(18)
+    .nodePadding(10)
+    .nodeAlign(d3.sankeyLeft)
+    .extent([[margin.left,margin.top],[W-margin.right,H-margin.bottom]]);
+
+  const graph=sankey({
+    nodes:nodes.map(d=>Object.assign({},d)),
+    links:links.map(d=>Object.assign({},d))
+  });
+
+  // Tooltip
+  const tip=document.getElementById('sankeyTip');
+  function showTip(e,html){
+    tip.innerHTML=html;tip.classList.add('visible');
+    const rect=container.parentElement.getBoundingClientRect();
+    tip.style.left=(e.clientX-rect.left+12)+'px';
+    tip.style.top=(e.clientY-rect.top-30)+'px';
+  }
+  function hideTip(){tip.classList.remove('visible');}
+
+  // Links
+  const linkG=svg.append('g').selectAll('.link')
+    .data(graph.links).enter().append('path')
+    .attr('class','link')
+    .attr('d',d3.sankeyLinkHorizontal())
+    .attr('stroke',d=>areaColors[d.area]||'#aaa')
+    .attr('stroke-width',d=>Math.max(1,d.width))
+    .attr('data-area',d=>d.area||'none')
+    .on('mouseover',function(e,d){
+      d3.select(this).attr('stroke-opacity',0.6);
+      showTip(e,`<strong>${d.source.name} \u2192 ${d.target.name}</strong><br>Volume proporcional: ${d.value}`);
+    })
+    .on('mousemove',function(e){
+      const rect=container.parentElement.getBoundingClientRect();
+      tip.style.left=(e.clientX-rect.left+12)+'px';
+      tip.style.top=(e.clientY-rect.top-30)+'px';
+    })
+    .on('mouseout',function(){d3.select(this).attr('stroke-opacity',0.25);hideTip();});
+
+  // Nodes
+  const nodeG=svg.append('g').selectAll('g')
+    .data(graph.nodes).enter().append('g');
+
+  nodeG.append('rect')
+    .attr('x',d=>d.x0).attr('y',d=>d.y0)
+    .attr('width',d=>d.x1-d.x0).attr('height',d=>Math.max(1,d.y1-d.y0))
+    .attr('fill',d=>d.color||'#aaa')
+    .attr('rx',3)
+    .attr('stroke','#fff').attr('stroke-width',1)
+    .on('mouseover',function(e,d){
+      showTip(e,`<strong>${d.name}</strong><br>Total proporcional: ${d.value}`);
+    })
+    .on('mousemove',function(e){
+      const rect=container.parentElement.getBoundingClientRect();
+      tip.style.left=(e.clientX-rect.left+12)+'px';
+      tip.style.top=(e.clientY-rect.top-30)+'px';
+    })
+    .on('mouseout',hideTip);
+
+  nodeG.append('text')
+    .attr('x',d=>d.x0<W/2?d.x1+8:d.x0-8)
+    .attr('y',d=>(d.y0+d.y1)/2)
+    .attr('dy','0.35em')
+    .attr('text-anchor',d=>d.x0<W/2?'start':'end')
+    .attr('font-family','Manrope, sans-serif')
+    .attr('font-size','11px')
+    .attr('font-weight','600')
+    .attr('fill','#3a3a4a')
+    .text(d=>d.name);
+
+  // Layer labels
+  const layerLabels=['Entrada','J\u00fanior','Pleno / S\u00eanior','Lideran\u00e7a','C-Suite'];
+  const layerXs=[
+    graph.nodes.filter(n=>n.layer===0)[0]?.x0||margin.left,
+    graph.nodes.filter(n=>n.layer===1)[0]?.x0||200,
+    graph.nodes.filter(n=>n.layer===2)[0]?.x0||400,
+    graph.nodes.filter(n=>n.layer===3)[0]?.x0||600,
+    graph.nodes.filter(n=>n.layer===4)[0]?.x0||800
+  ];
+  layerLabels.forEach((label,i)=>{
+    svg.append('text')
+      .attr('x',layerXs[i]+9).attr('y',10)
+      .attr('font-family','Space Mono, monospace')
+      .attr('font-size','9px').attr('font-weight','700')
+      .attr('fill','#ff4545').attr('text-transform','uppercase')
+      .attr('letter-spacing','0.1em')
+      .text(label.toUpperCase());
+  });
+
+  // ═══ HIGHLIGHT FILTER ═══
+  document.getElementById('sankeyHighlight').addEventListener('change',function(){
+    const val=this.value;
+    if(val==='all'){
+      linkG.attr('stroke-opacity',0.25).attr('stroke',d=>areaColors[d.area]||'#aaa');
+      nodeG.selectAll('rect').attr('opacity',1);
+      nodeG.selectAll('text').attr('opacity',1);
+    } else {
+      linkG.attr('stroke-opacity',d=>d.area===val?0.5:0.04)
+           .attr('stroke',d=>d.area===val?areaColors[d.area]:'#ddd');
+      // Fade unrelated nodes
+      const relatedNodes=new Set();
+      graph.links.filter(l=>l.area===val).forEach(l=>{
+        relatedNodes.add(l.source.index);relatedNodes.add(l.target.index);
+      });
+      nodeG.selectAll('rect').attr('opacity',d=>relatedNodes.has(d.index)?1:0.15);
+      nodeG.selectAll('text').attr('opacity',d=>relatedNodes.has(d.index)?1:0.2);
+    }
+  });
+}
+
+// Initialize sankey when tab is clicked (lazy load)
+let sankeyLoaded=false;
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    if(btn.dataset.tab==='sankey'&&!sankeyLoaded){
+      sankeyLoaded=true;
+      initSankey();
+    }
+  });
+});
+</script>
+</body>
+</html>
